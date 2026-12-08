@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt Panel · Nofollow East Lab</title>
+<meta name="description" content="Ask one question to several AI assistants and compare which ones mention your brand.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800..900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--k:#000501;--t:#36817F;--tint:#84cfcc;--l:rgba(255,255,255,.16);--dim:rgba(255,255,255,.62);--warn:#e08a5c;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--k);color:#fff;font:400 16px/1.5 Inter,system-ui,sans-serif;padding:0 max(16px,4vw)}
+.w{max-width:1100px;margin:0 auto;padding:48px 0 40px}
+.m{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t)}
+h1{font:900 clamp(32px,5.5vw,64px)/1 Archivo,Impact,sans-serif;font-stretch:125%;text-transform:uppercase;margin:12px 0}
+p.lead{color:var(--dim);font-size:18px;max-width:680px;margin:0 0 24px}
+label{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+input[type=text],input[type=password],textarea{width:100%;font:400 15px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--l);padding:11px 12px;border-radius:0}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.prov{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media(max-width:900px){.prov{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.prov,.two{grid-template-columns:1fr}}
+.prov>div,.two>div{min-width:0}
+.pc{border:1px solid var(--l);padding:12px}
+.pc.on{border-color:var(--t)}
+.pc b{font-weight:700}
+.pc label{margin:10px 0 4px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:none;border:1px solid var(--l);padding:12px 16px;cursor:pointer}
+button.p{background:#fff;color:var(--k);border-color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.warn{border:1px solid var(--warn);color:var(--warn);padding:10px 12px;font:500 12px/1.6 var(--mono);margin-top:12px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media(max-width:900px){.res{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.res{grid-template-columns:1fr}}
+.rc{border:1px solid var(--l);padding:14px;min-width:0;display:grid;gap:8px;align-content:start}
+.rc .a{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;color:#dfe7e6}
+mark{background:rgba(132,207,204,.3);color:#fff;padding:0 2px}
+mark.c{background:rgba(224,138,92,.3)}
+.chip{display:inline-block;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--l);padding:2px 8px;color:var(--dim);margin-right:4px}
+.chip.y{border-color:var(--tint);color:var(--tint);background:rgba(54,129,127,.2)}
+.chip.n{border-color:var(--warn);color:var(--warn)}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{border:1px solid var(--l);padding:10px;font:500 12px var(--mono);text-align:left;vertical-align:top}
+th{color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.tw{overflow-x:auto}.tw table{min-width:560px}
+.dim{color:var(--dim);font-size:14px}
+a{color:var(--tint)}
+footer{border-top:1px solid var(--l);margin-top:30px;padding-top:20px;font:500 12px var(--mono);color:var(--dim)}
+.rc a{word-break:break-all;font-size:12px}
+</style></head><body><div class="w">
+<div class="m">Nofollow East Lab · Tool</div>
+<h1>Prompt panel</h1>
+<p class="lead">Ask one question to several AI assistants at once and see which ones mention your brand, and which competitors they name instead.</p>
+<label for="q" style="margin-top:0">Question to ask</label>
+<textarea id="q">What are the best CRM tools for a small sales team?</textarea>
+<div class="two"><div><label for="b">Your brand</label><input type="text" id="b" value="HubSpot" autocomplete="off"></div><div><label for="c">Competitors (comma separated)</label><input type="text" id="c" value="Salesforce, Pipedrive, Zoho" autocomplete="off"></div></div>
+<div class="m" style="margin-top:22px">Assistants</div>
+<div class="prov" id="P"></div>
+<div class="warn" role="note">Your API keys stay in this page's memory. They are sent only to each provider and are never stored or logged. Use restricted keys, and clear the page when you finish. With no keys, Demo mode shows sample answers.</div>
+<div class="bar"><button class="p" id="run">Run the panel</button><label style="margin:0;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="demo" checked> Demo mode (sample answers, no keys needed)</label></div>
+<div id="sum"></div><div class="res" id="R" aria-live="polite"></div>
+<p class="dim" style="margin-top:24px">Heads up: these are API answers, not the consumer apps. Most APIs answer from training data and do not search the web, so results can differ from what people see in ChatGPT, Claude, Gemini or Perplexity. Perplexity's API searches the web and returns its sources. Run each question several times; answers vary.</p>
+<footer>Part of the Nofollow East Lab · MIT license</footer></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PR=[
+{id:'oa',n:'ChatGPT (OpenAI)',m:'gpt-4o-mini',run:async(k,m,q)=>{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:m,messages:[{role:'user',content:q}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return{text:j.choices[0].message.content,links:[]}}},
+{id:'an',n:'Claude (Anthropic)',m:'claude-sonnet-5-5',run:async(k,m,q)=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m,max_tokens:1024,messages:[{role:'user',content:q}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return{text:j.content.map(x=>x.text||'').join(''),links:[]}}},
+{id:'ge',n:'Gemini (Google)',m:'gemini-2.0-flash',run:async(k,m,q)=>{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:q}]}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return{text:j.candidates[0].content.parts.map(x=>x.text||'').join(''),links:[]}}},
+{id:'px',n:'Perplexity',m:'sonar',run:async(k,m,q)=>{const r=await fetch('https://api.perplexity.ai/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:m,messages:[{role:'user',content:q}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return{text:j.choices[0].message.content,links:j.citations||[]}}}];
+const DEMO={oa:'For a small sales team, popular CRMs include Pipedrive for simple pipeline management, Zoho CRM for budget-friendly features, and Salesforce for teams that expect to grow. HubSpot also offers a free tier that suits small teams starting out.',an:'The right choice depends on your workflow, but common options are Pipedrive (visual pipelines), HubSpot (free plan plus marketing tools) and Zoho CRM (low cost). Salesforce is powerful but often more than a small team needs.',ge:'Top picks for small teams: 1. Zoho CRM, 2. Pipedrive, 3. Freshsales. Salesforce Essentials is another option if you want room to scale.',px:'Small teams most often choose HubSpot CRM for its free tier, Pipedrive for pipeline clarity and Zoho CRM for price [1][2]. Salesforce suits larger or more complex teams [3].',pxl:['https://example.com/best-crm-small-teams','https://example.com/crm-comparison','https://example.com/salesforce-vs-hubspot']};
+$('#P').innerHTML=PR.map(p=>`<div class="pc" id="pc-${p.id}"><label style="margin:0;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" class="ck" data-id="${p.id}" checked><b>${p.n}</b></label><label for="k-${p.id}">API key</label><input type="password" id="k-${p.id}" autocomplete="off" placeholder="paste key"><label for="m-${p.id}">Model</label><input type="text" id="m-${p.id}" value="${p.m}"></div>`).join('');
+document.querySelectorAll('.ck').forEach(c=>{const f=()=>$('#pc-'+c.dataset.id).classList.toggle('on',c.checked);c.onchange=f;f()});
+const parts=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+const rx=n=>new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+function analyse(text,brand,comps){const hit=n=>{const m=text.search(rx(n));return m};const b=brand?hit(brand):-1;const cs=comps.filter(c=>hit(c)>=0);
+const order=[brand&&b>=0?{n:brand,i:b}:null,...comps.map(c=>({n:c,i:hit(c)})).filter(x=>x.i>=0)].filter(Boolean).sort((a,c)=>a.i-c.i);
+return{b:b>=0,rank:b>=0?order.findIndex(x=>x.n===brand)+1:0,total:order.length,cs}}
+function mark(text,brand,comps){let h=esc(text);comps.forEach(c=>{h=h.replace(rx(esc(c)),m=>`<mark class="c">${m}</mark>`)});if(brand)h=h.replace(rx(esc(brand)),m=>`<mark>${m}</mark>`);return h}
+$('#run').onclick=async()=>{const q=$('#q').value.trim(),brand=$('#b').value.trim(),comps=parts($('#c').value),demo=$('#demo').checked;if(!q){return}
+const sel=PR.filter(p=>$('.ck[data-id='+p.id+']').checked);const btn=$('#run');btn.disabled=true;$('#sum').innerHTML='';
+const R=$('#R');R.innerHTML=sel.map(p=>`<div class="rc" id="rc-${p.id}"><b>${p.n}</b><div class="dim">${demo?'Sample answer':'Asking…'}</div></div>`).join('');
+const out=await Promise.all(sel.map(async p=>{const t0=performance.now();try{let r;if(demo){await new Promise(z=>setTimeout(z,300+Math.random()*500));r={text:DEMO[p.id],links:p.id==='px'?DEMO.pxl:[]}}else{const k=$('#k-'+p.id).value.trim();if(!k)throw new Error('No API key entered');r=await p.run(k,$('#m-'+p.id).value.trim(),q)}
+const a=analyse(r.text,brand,comps);const ms=Math.round(performance.now()-t0);
+$('#rc-'+p.id).innerHTML=`<b>${p.n}</b><div>${brand?`<span class="chip ${a.b?'y':'n'}">${a.b?'Mentions '+esc(brand)+(a.rank?' · #'+a.rank+' of '+a.total:''):'No mention of '+esc(brand)}</span>`:''}${demo?'<span class="chip n">Sample, not real</span>':'<span class="chip">'+ms+' ms</span>'}</div><div class="a">${mark(r.text,brand,comps)}</div>${r.links.length?`<div class="dim">Sources</div>${r.links.map(l=>/^https?:\/\//.test(l)?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`:'').join('')}`:''}`;
+return{p,a,links:r.links.length}}catch(e){$('#rc-'+p.id).innerHTML=`<b>${p.n}</b><div class="chip n">Error</div><div class="dim">${esc(String(e.message||e))}</div>`;return{p,err:1}}}));
+$('#sum').innerHTML=`<div class="tw"><table><tr><th>Assistant</th><th>Mentions ${esc(brand||'brand')}</th><th>Competitors named</th><th>Links</th></tr>${out.map(o=>o.err?`<tr><td>${o.p.n}</td><td colspan="3">Error</td></tr>`:`<tr><td>${o.p.n}</td><td>${o.a.b?'Yes'+(o.a.rank?' · #'+o.a.rank:''):'No'}</td><td>${o.a.cs.length?esc(o.a.cs.join(', ')):'None'}</td><td>${o.links||'None provided'}</td></tr>`).join('')}</table></div>`;btn.disabled=false};
+</script></body></html>
